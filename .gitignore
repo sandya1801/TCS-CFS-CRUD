@@ -1,0 +1,10 @@
+# .NET build output and local state
+**/bin/
+**/obj/
+*.db
+*.db-shm
+*.db-wal
+
+# Local environment files
+*.user
+*.suo

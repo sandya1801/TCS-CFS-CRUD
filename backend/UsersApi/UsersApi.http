@@ -1,0 +1,35 @@
+@UsersApi_HostAddress = http://localhost:5002
+
+GET {{UsersApi_HostAddress}}/api/Users
+Accept: application/json
+
+###
+
+POST {{UsersApi_HostAddress}}/api/Users
+Content-Type: application/json
+
+{
+	"name": "John Doe",
+	"age": 30,
+	"city": "New York",
+	"state": "NY",
+	"pincode": "10001"
+}
+
+###
+
+PUT {{UsersApi_HostAddress}}/api/Users/1
+Content-Type: application/json
+
+{
+	"id": 1,
+	"name": "John Doe Updated",
+	"age": 31,
+	"city": "New York",
+	"state": "NY",
+	"pincode": "10001"
+}
+
+###
+
+DELETE {{UsersApi_HostAddress}}/api/Users/1
