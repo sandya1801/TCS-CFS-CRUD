@@ -73,10 +73,7 @@ All endpoints use the `/api/Users` route.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/api/Users` | Return all users |
-| `GET` | `/api/Users/{id}` | Return one user |
 | `POST` | `/api/Users` | Create a user |
-| `PUT` | `/api/Users/{id}` | Update a user |
-| `DELETE` | `/api/Users/{id}` | Delete a user |
 
 Example request body:
 
