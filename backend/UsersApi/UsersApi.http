@@ -1,4 +1,4 @@
-@UsersApi_HostAddress = http://localhost:5002
+@UsersApi_HostAddress = http://localhost:5003
 
 GET {{UsersApi_HostAddress}}/api/Users
 Accept: application/json

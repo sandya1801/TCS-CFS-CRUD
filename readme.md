@@ -25,13 +25,16 @@ A full-stack CRUD application for managing users. The solution contains an ASP.N
 ## Project Structure
 
 ```text
-backend/UsersApi/   ASP.NET Core API and SQLite data layer
+backend/UsersApi/              ASP.NET Core API and composition root
+backend/UsersApi.Application/  Use cases, DTOs, and persistence abstractions
+backend/UsersApi.Domain/       User entity and domain rules
+backend/UsersApi.Infrastructure/ EF Core and SQLite adapters
 frontend/           React/Vite client
 ```
 
 ## Run the Application
 
-The frontend expects the API to be available at `http://localhost:5002`.
+The frontend expects the API to be available at `http://localhost:5003`.
 
 ### 1. Start the backend
 
@@ -40,11 +43,11 @@ From the repository root:
 ```bash
 cd backend/UsersApi
 dotnet restore
-dotnet ef database update
+dotnet ef database update --project ..\UsersApi.Infrastructure --startup-project .
 dotnet run --launch-profile http
 ```
 
-The API is available at `http://localhost:5002`. In development, Swagger is available at `http://localhost:5002/swagger`.
+The API is available at `http://localhost:5003`. In development, Swagger is available at `http://localhost:5003/swagger`.
 
 If `dotnet ef` is not installed, install it once with:
 
@@ -109,6 +112,6 @@ npm run preview   # Preview the production build
 
 ## Configuration
 
-- The API URL is currently defined in `frontend/src/services/userservice.ts` and `frontend/src/pages/UsersList.tsx` as `http://localhost:5002/api/Users`.
+- The API URL is defined once in `frontend/src/services/userservice.ts` as `http://localhost:500/api/Users`; pages call the service layer rather than using `fetch` directly.
 - The backend connection string is `Data Source=users.db` in `backend/UsersApi/appsettings.json`.
 - Development CORS allows the frontend origin `http://localhost:5173`.

@@ -1,86 +1,73 @@
-using UsersApi.Data;
-using UsersApi.Models;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using UsersApi.Application.Users;
 
-namespace UsersApi.Controllers
+namespace UsersApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public sealed class UsersController(IUserService userService) : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class UsersController : ControllerBase
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetUsers(CancellationToken cancellationToken)
     {
-        private readonly AppDbContext _context;
-
-        public UsersController(AppDbContext context)
-        {
-            _context = context;
-        }
-
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Users>>> GetUsers()
-        {
-            return await _context.Users.ToListAsync();
-        }
-
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Users>> GetUser(int id)
-        {
-            var user = await _context.Users.FindAsync(id);
-
-            if (user == null)
-            {
-                return NotFound();
-            }
-
-            return user;
-        }
-
-        [HttpPost]
-        public async Task<ActionResult<Users>> CreateUsers(Users user)
-        {
-            _context.Users.Add(user);
-
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(
-                nameof(GetUser),
-                new { id = user.Id },
-                user
-            );
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(
-            int id,
-            Users user)
-        {
-            if (id != user.Id)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(user).State = EntityState.Modified;
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
-        {
-            var user = await _context.Users.FindAsync(id);
-
-            if (user == null)
-            {
-                return NotFound();
-            }
-
-            _context.Users.Remove(user);
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
+        return Ok(await userService.GetAllAsync(cancellationToken));
     }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<UserDto>> GetUser(int id, CancellationToken cancellationToken)
+    {
+        var user = await userService.GetByIdAsync(id, cancellationToken);
+        return user is null ? NotFound() : Ok(user);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<UserDto>> CreateUser(
+        [FromBody] UserRequest request,
+        CancellationToken cancellationToken)
+    {
+        var user = await userService.CreateAsync(request.ToCreateCommand(), cancellationToken);
+        return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateUser(
+        int id,
+        [FromBody] UserRequest request,
+        CancellationToken cancellationToken)
+    {
+        var updated = await userService.UpdateAsync(id, request.ToUpdateCommand(), cancellationToken);
+        return updated ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteUser(int id, CancellationToken cancellationToken)
+    {
+        var deleted = await userService.DeleteAsync(id, cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
+}
+
+public sealed class UserRequest
+{
+    [Required, StringLength(100, MinimumLength = 2)]
+    public string Name { get; init; } = string.Empty;
+
+    [Range(0, 120)]
+    public int Age { get; init; }
+
+    [Required]
+    public string City { get; init; } = string.Empty;
+
+    [Required]
+    public string State { get; init; } = string.Empty;
+
+    [Required, StringLength(10, MinimumLength = 4)]
+    public string Pincode { get; init; } = string.Empty;
+
+    public CreateUserCommand ToCreateCommand() =>
+        new(Name.Trim(), Age, City.Trim(), State.Trim(), Pincode.Trim());
+
+    public UpdateUserCommand ToUpdateCommand() =>
+        new(Name.Trim(), Age, City.Trim(), State.Trim(), Pincode.Trim());
 }

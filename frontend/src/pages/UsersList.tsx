@@ -1,13 +1,5 @@
 import { useEffect, useState } from "react";
-
-interface User {
-  id: number;
-  name: string;
-  age: number;
-  city: string;
-  state: string;
-  pincode: string;
-}
+import { getUsers, type User } from "../services/userservice";
 
 const UsersList = () => {
   const [users, setUsers] = useState<User[]>([]);
@@ -19,15 +11,7 @@ const UsersList = () => {
       setLoading(true);
       setError("");
 
-      const response = await fetch("http://localhost:5002/api/Users");
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch users");
-      }
-
-      const data: User[] = await response.json();
-
-      setUsers(data);
+      setUsers(await getUsers());
     } catch (error) {
       setError("Unable to load users");
       console.error(error);
@@ -37,7 +21,29 @@ const UsersList = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
+    let isMounted = true;
+
+    getUsers()
+      .then((data) => {
+        if (isMounted) {
+          setUsers(data);
+        }
+      })
+      .catch((error) => {
+        if (isMounted) {
+          setError("Unable to load users");
+        }
+        console.error(error);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Loading

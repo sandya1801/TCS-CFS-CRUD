@@ -254,7 +254,7 @@ describe("UserAdd Component", () => {
     };
 
     const fetchMock = vi
-      .spyOn(global, "fetch")
+      .spyOn(globalThis, "fetch")
       .mockResolvedValue({
         ok: true,
         json: async () => mockResponse,
@@ -299,7 +299,7 @@ describe("UserAdd Component", () => {
     });
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:5002/api/Users",
+      "http://localhost:5003/api/Users",
       {
         method: "POST",
         headers: {
@@ -327,7 +327,7 @@ describe("UserAdd Component", () => {
   it("should show error alert when API request fails", async () => {
     const user = userEvent.setup();
 
-    vi.spyOn(global, "fetch").mockResolvedValue({
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: false,
     } as Response);
 
@@ -388,7 +388,7 @@ describe("UserAdd Component", () => {
       }
     );
 
-    vi.spyOn(global, "fetch").mockReturnValue(
+    vi.spyOn(globalThis, "fetch").mockReturnValue(
       fetchPromise
     );
 

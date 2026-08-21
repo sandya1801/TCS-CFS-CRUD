@@ -16,7 +16,7 @@ export interface CreateUser {
 }
 
 // Change this port to the port used by your ASP.NET Core API
-const API_URL = "http://localhost:5002/api/Users";
+const API_URL = "http://localhost:5003/api/Users";
 
 // GET - Get all users
 export const getUsers = async (): Promise<User[]> => {
